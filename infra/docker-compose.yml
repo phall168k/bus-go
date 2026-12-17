@@ -1,0 +1,66 @@
+services:
+  # =====================
+  # PostgreSQL
+  # =====================
+  bus-postgres:
+    image: postgres:16-alpine
+    container_name: bus-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - bus_postgres_data:/var/lib/postgresql/data
+    networks:
+      - default
+  # =====================
+  # Redis
+  # =====================
+  bus-redis:
+    image: redis:7-alpine
+    container_name: bus-redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    command:
+      - /bin/sh
+      - -c
+      - |
+        exec redis-server \
+          --appendonly yes \
+          --requirepass "$$REDIS_PASSWORD"
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - bus_redis_data:/data
+    networks:
+      - default
+  # =====================
+  # MinIO
+  # =====================
+  bus-minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: bus-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
+    command: server /data --console-address ":9001"
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - bus_minio_data:/data
+    networks:
+      - default
+  
+volumes:
+  bus_postgres_data:
+  bus_redis_data:
+  bus_minio_data:
+
+networks:
+  default:
+    external: true
+    name: bus_default
+    
