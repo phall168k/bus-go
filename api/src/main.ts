@@ -14,6 +14,7 @@ async function bootstrap() {
   app.enableCors({
     type: VersioningType.URI,
   });
-  await app.listen(process.env.PORT ?? 8000);
+  app.setGlobalPrefix(process.env.API_PREFIX ?? 'api');
+  await app.listen(process.env.API_PORT ?? 8000);
 }
 bootstrap();
