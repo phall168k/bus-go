@@ -101,7 +101,7 @@ export class RedisService implements OnApplicationShutdown {
     ): Promise<number> {
         const prefix = this.configService.get<string>(
             'REDIS_KEY_PREFIX',
-            'stockpro:'
+            'busgo:'
         );
 
         let cursor = '0';
