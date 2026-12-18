@@ -26,7 +26,7 @@ export class PermissionEntity extends BaseEntity {
         type: 'integer',
         nullable: true,
     })
-    parentId: string | null;
+    parentId: number | null;
 
     @Column({ 
         type: 'varchar', 
