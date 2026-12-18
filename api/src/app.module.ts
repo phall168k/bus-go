@@ -6,6 +6,7 @@ import {
   AuthenticationModule,
   google,
 } from '@nestjs/authentication';
+import { MinioModule } from './minio/minio.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import {
       inject: [ConfigService],
     }),
     DatabaseModule,
+    MinioModule,
     ModulesModule,
   ],
   controllers: [],
