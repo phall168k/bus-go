@@ -8,4 +8,13 @@ export const permissions = [
             'permission-delete',
         ],
     },
+    {
+        name: 'User',
+        children: [
+            'user-read',
+            'user-create',
+            'user-update',
+            'user-delete',
+        ],
+    },
 ];

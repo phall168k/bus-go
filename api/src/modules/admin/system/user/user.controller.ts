@@ -31,6 +31,8 @@ import { PaginationResponseDto } from '@/common/pagination/dto/pagination-respon
 import { UserSelectOptionResponseDto } from './dto/user-select-option-response.dto';
 import { ResetPasswordRequestDto } from './dto/reset-password-request.dto';
 import { CurrentUser } from '@nestjs/authentication';
+import { Permissions } from '@/modules/auth/decorators/permission.decorator';
+import { Can } from '@nestjs/authorization';
 
 @ApiTags('Users')
 @ApiBearerAuth(SWAGGER_TOKEN_NAME)
@@ -42,6 +44,7 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post()
+  @Permissions('user-create')
   @ApiOperation({ summary: 'Create a user' })
   @ApiOkResponse({ type: UserResponseDto })
   @ApiConflictResponse({ description: 'User already created' })
@@ -53,6 +56,7 @@ export class UserController {
   }
 
   @Get()
+  @Permissions('user-read')
   @ApiOperation({ summary: 'Find all users' })
   @ApiPaginationResponseDto(UserResponseDto)
   public findAll(@Query() dto: PaginationRequestDto): Promise<PaginationResponseDto<UserResponseDto>> {
@@ -60,6 +64,7 @@ export class UserController {
   }
 
   @Get('select-options')
+  @Can.Anyone()
   @ApiOperation({ summary: 'Find all users for select options' })
   @ApiOkResponse({ type: [UserSelectOptionResponseDto] })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
@@ -69,6 +74,7 @@ export class UserController {
   }
 
   @Get(':id')
+  @Permissions('user-read')
   @ApiOperation({ summary: 'Find a user by id' })
   @ApiOkResponse({ type: UserResponseDto })
   @ApiNotFoundResponse({ description: 'User not found' })
@@ -80,6 +86,7 @@ export class UserController {
   }
 
   @Put(':id')
+  @Permissions('user-update')
   @ApiOperation({ summary: 'Update a user by id' })
   @ApiOkResponse({ type: UserResponseDto })
   @ApiNotFoundResponse({ description: 'User not found' })
@@ -91,6 +98,7 @@ export class UserController {
   }
 
   @Delete(':id')
+  @Permissions('user-delete')
   @ApiOperation({ summary: 'Delete a user by id' })
   @ApiOkResponse({ description: 'User deleted successfully' })
   @ApiNotFoundResponse({ description: 'User not found' })
@@ -102,6 +110,7 @@ export class UserController {
   }
 
   @Post('reset-password/:id')
+  @Can.Anyone()
   @ApiOperation({ summary: 'Reset user password' })
   @ApiOkResponse({ description: 'User reseted successfully' })
   @ApiNotFoundResponse({ description: 'User not found' })
