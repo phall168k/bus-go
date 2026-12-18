@@ -7,6 +7,8 @@ import { roles } from "./role.seed";
 import { users } from "./user.seed";
 import { UserEntity } from "@/modules/admin/system/user/entities/user.entity";
 import { PasswordHasher } from "@nestjs/authentication";
+import { LocationEntity } from "@/modules/admin/master-data/location/entities/location.entity";
+import { locations } from "./location.seed";
 
 export default class MainSeeder implements Seeder {
     private passwordHash = new PasswordHasher();
@@ -140,5 +142,11 @@ export default class MainSeeder implements Seeder {
                 console.log(`User created: ${userData.username}`);
             }
         });
+
+        // ===========================
+        // Location Seeding
+        // ===========================
+        await database.manager.save(LocationEntity, locations);
+        
     }
 }

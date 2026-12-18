@@ -1,6 +1,10 @@
 export const RedisCacheKeys = {
     USER: {
-        DETAIL: (id: string) => `user:detail:${id}`,
+        DETAIL: (id: number) => `user:detail:${id}`,
         SELECT: 'user:select',
+    },
+    LOCATION: {
+        DETAIL: (id: number) => `location:detail:${id}`,
+        SELECT: 'location:select',
     },
 }
