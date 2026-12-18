@@ -4,8 +4,12 @@ import { permissions } from "./permission.seed";
 import { PermissionEntity } from "@/modules/admin/system/permission/entities/permission.entity";
 import { RoleEntity } from "@/modules/admin/system/role/entities/role.entity";
 import { roles } from "./role.seed";
+import { users } from "./user.seed";
+import { UserEntity } from "@/modules/admin/system/user/entities/user.entity";
+import { PasswordHasher } from "@nestjs/authentication";
 
 export default class MainSeeder implements Seeder {
+    private passwordHash = new PasswordHasher();
     public async run(database: DataSource): Promise<void> {
         // ===========================
         // Permission Seeding
@@ -79,6 +83,61 @@ export default class MainSeeder implements Seeder {
                 });
                 entity.permissions = Promise.resolve(assignedPermissions);
                 await roleRepository.save(entity);
+            }
+        });
+
+        // ===========================
+        // User Seeding
+        // ===========================
+        await database.transaction(async (manager) => {
+            for (const user of users) {
+                const { roles, ...userData } = user;
+
+                // 1. Check existing user
+                const existingUser = await manager.findOneBy(UserEntity, {
+                    username: userData.username,
+                });
+
+                if (existingUser) {
+                    console.log(`User already exists: ${userData.username}`);
+                    continue;
+                }
+
+                // 2. Find roles
+                const roleEntities = roles.length
+                    ? await manager.findBy(RoleEntity, {
+                        nameEn: In(roles),
+                    })
+                    : [];
+
+                // 3. Validate roles
+                const missingRoles = roles.filter(
+                    (name) => !roleEntities.some(
+                        (role) => role.nameEn === name,
+                    ),
+                );
+
+                if (missingRoles.length) {
+                    throw new Error(
+                        `Roles not found: ${missingRoles.join(', ')}`,
+                    );
+                }
+
+                // 6. Create user
+                const userEntity = manager.create(UserEntity, {
+                    ...userData,
+                    password: await this.passwordHash.hash(
+                        userData.password,
+                    ),
+                });
+
+                // 7. Assign relationships
+                userEntity.roles = Promise.resolve(roleEntities);
+
+                // 8. Save user
+                await manager.save(UserEntity, userEntity);
+
+                console.log(`User created: ${userData.username}`);
             }
         });
     }
