@@ -26,4 +26,22 @@ export const permissions = [
             'user-delete',
         ],
     },
+    {
+        name: 'Location',
+        children: [
+            'location-read',
+            'location-create',
+            'location-update',
+            'location-delete',
+        ],
+    },
+    {
+        name: 'Station',
+        children: [
+            'station-read',
+            'station-create',
+            'station-update',
+            'station-delete',
+        ],
+    },
 ];

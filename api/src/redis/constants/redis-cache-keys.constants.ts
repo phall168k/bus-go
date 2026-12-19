@@ -7,4 +7,8 @@ export const RedisCacheKeys = {
         DETAIL: (id: number) => `location:detail:${id}`,
         SELECT: 'location:select',
     },
+    STATION: {
+        DETAIL: (id: number) => `station:detail:${id}`,
+        SELECT: 'station:select',
+    },
 }

@@ -9,6 +9,8 @@ import { UserEntity } from "@/modules/admin/system/user/entities/user.entity";
 import { PasswordHasher } from "@nestjs/authentication";
 import { LocationEntity } from "@/modules/admin/master-data/location/entities/location.entity";
 import { locations } from "./location.seed";
+import { stations } from "./station.seed";
+import { StationEntity } from "@/modules/admin/master-data/station/entities/station.entity";
 
 export default class MainSeeder implements Seeder {
     private passwordHash = new PasswordHasher();
@@ -147,6 +149,41 @@ export default class MainSeeder implements Seeder {
         // Location Seeding
         // ===========================
         await database.manager.save(LocationEntity, locations);
+
+        // ===========================
+        // Station Seeding
+        // ===========================
+        interface IStation {
+            locationId: number;
+            code: string;
+            nameEn: string;
+            nameKh: string;
+            address: string;
+            isActive: boolean;
+        };
+        const stationItems: IStation[] = []; 
+        for (const station of stations) {
+            const location = await database.manager.findOneBy(
+                LocationEntity,
+                {
+                    code: station.location,
+                },
+            );
+
+            if (!location) {
+                continue;
+            }
+
+            stationItems.push({
+                locationId: location.id,
+                code: station.code,
+                nameEn: station.nameEn,
+                nameKh: station.nameKh,
+                address: station.address,
+                isActive: station.isActive,
+            });
+        }
+        await database.manager.save(StationEntity, stationItems);
         
     }
 }
