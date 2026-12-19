@@ -8,6 +8,7 @@ import {
     PrimaryGeneratedColumn 
 } from "typeorm";
 import { RoleEntity } from "../../role/entities/role.entity";
+import { OperatorEntity } from "@/modules/admin/fleet/operator/entities/operator.entity";
 
 @Entity({
     schema: 'admin',
@@ -103,6 +104,28 @@ export class UserEntity extends BaseEntity {
         },
     })
     roles: Promise<RoleEntity[]>;
+
+    @ManyToMany(
+        () => OperatorEntity,
+        (operator) => operator.users,
+        {
+            cascade: false,
+            lazy: true,
+        },
+    )
+    @JoinTable({
+        schema: 'admin',
+        name: 'operators_users',
+        joinColumn: {
+            name: 'user_id',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {
+            name: 'operator_id',
+            referencedColumnName: 'id',
+        },
+    })
+    operators: Promise<OperatorEntity[]>;
 
     constructor(partial?: Partial<UserEntity>) {
         super();

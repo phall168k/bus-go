@@ -70,4 +70,18 @@ export class CreateUserRequestDto {
     @IsInt({ each: true })
     @Min(1, { each: true })
     roles: number[];
+
+    @ApiProperty({
+        type: [Number],
+        description: 'List of operator ids assigned to the user',
+        example: [1, 2, 3, 4, 5],
+        uniqueItems: true,
+        minItems: 1,
+    })
+    @IsArray()
+    @ArrayNotEmpty()
+    @ArrayUnique()
+    @IsInt({ each: true })
+    @Min(1, { each: true })
+    operators: number[];
 }

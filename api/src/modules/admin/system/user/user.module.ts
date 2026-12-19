@@ -4,12 +4,14 @@ import { UserController } from './user.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserEntity } from './entities/user.entity';
 import { RoleEntity } from '../role/entities/role.entity';
+import { OperatorEntity } from '../../fleet/operator/entities/operator.entity';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       UserEntity,
-      RoleEntity,     
+      RoleEntity,  
+      OperatorEntity,   
     ]),
   ],
   controllers: [UserController],

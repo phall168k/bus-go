@@ -11,4 +11,8 @@ export const RedisCacheKeys = {
         DETAIL: (id: number) => `station:detail:${id}`,
         SELECT: 'station:select',
     },
+    OPERATOR: {
+        DETAIL: (id: number) => `operator:detail:${id}`,
+        SELECT: 'operator:select',
+    },
 }

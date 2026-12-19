@@ -1,6 +1,7 @@
 import { AttachmentDto } from "@/common/dto/attachment.dto";
 import { ApiProperty } from "@nestjs/swagger";
 import { RoleResponseDto } from "../../role/dto/role-response.dto";
+import { OperatorSelectOptionResponseDto } from "@/modules/admin/fleet/operator/dto/operator-select-option-response.dto";
 
 export class UserResponseDto {
     @ApiProperty()
@@ -29,6 +30,11 @@ export class UserResponseDto {
 
     @ApiProperty()
     roles: RoleResponseDto[];
+
+    @ApiProperty({ 
+        type: [OperatorSelectOptionResponseDto] 
+    })
+    operators: OperatorSelectOptionResponseDto[];
 
     @ApiProperty()
     createdAt: Date;

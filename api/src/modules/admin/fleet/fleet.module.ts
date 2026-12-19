@@ -1,4 +1,9 @@
 import { Module } from '@nestjs/common';
+import { OperatorModule } from './operator/operator.module';
 
-@Module({})
+@Module({
+    imports: [
+        OperatorModule,
+    ],
+})
 export class FleetModule {}

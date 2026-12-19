@@ -1,3 +1,5 @@
+import { OperatorEntity } from "../../fleet/operator/entities/operator.entity";
+import { OperatorMapper } from "../../fleet/operator/operator.mapper";
 import { RoleEntity } from "../role/entities/role.entity";
 import { RoleMapper } from "../role/role.mapper";
 import { CreateUserRequestDto } from "./dto/create-user-request.dto";
@@ -27,6 +29,7 @@ export class UserMapper {
 
     public static async toDtoWithRelationship(entity: UserEntity): Promise<UserResponseDto> {
         const dto = new UserResponseDto();
+
         dto.id = entity.id;
         dto.nameEn = entity.nameEn;
         dto.nameKh = entity.nameKh;
@@ -38,6 +41,11 @@ export class UserMapper {
         dto.createdAt = entity.createdAt;
         dto.updatedAt = entity.updatedAt;
         dto.deletedAt = entity.deletedAt;
+
+        if (entity.operators) {
+            dto.operators = await Promise.all((await entity.operators).map(OperatorMapper.toSelectOptionDto));
+        }
+
         if (entity.roles) {
             dto.roles = await Promise.all((await entity.roles).map(RoleMapper.toDto));
         }
@@ -66,7 +74,8 @@ export class UserMapper {
         entity.isActive = dto.isActive;
         entity.profile = dto.profile ?? null;
         entity.roles = Promise.resolve(dto.roles.map((id) => new RoleEntity({ id })));
-    
+        entity.operators = Promise.resolve((dto.operators ?? []).map((id) => new OperatorEntity({ id })));
+
         return entity;
     }
 
@@ -84,6 +93,4 @@ export class UserMapper {
 
         return entity;
     }
-
-
 }

@@ -59,7 +59,7 @@ export class UserService extends BasePaginationService<UserEntity, UserResponseD
         .add(dto.roles);
       await this.userRepository
         .createQueryBuilder()
-        .relation(UserEntity, 'warehouses')
+        .relation(UserEntity, 'operators')
         .of(entity)
       return UserMapper.toDtoWithRelationship(entity);
     } catch (error) {
@@ -93,6 +93,7 @@ export class UserService extends BasePaginationService<UserEntity, UserResponseD
           roles: {
             permissions: true,
           },
+          operators: true,
         },
       });
       if (!entity) throw new NotFoundException('User not found');
@@ -136,7 +137,13 @@ export class UserService extends BasePaginationService<UserEntity, UserResponseD
 
   public async update(id: number, dto: UpdateUserRequestDto): Promise<UserResponseDto> {
     try {
-      let entity = await this.userRepository.findOneBy({ id });
+      let entity = await this.userRepository.findOne({ 
+        where: { id },
+        relations: {
+          roles: true,
+          operators: true,
+        },
+      });
       if (!entity) throw new NotFoundException();
       entity = UserMapper.toUpdateEntity(entity, dto);
       entity =  await this.userRepository.save(entity);
